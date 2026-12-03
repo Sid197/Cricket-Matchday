@@ -76,7 +76,8 @@ function read() {
 }
 let state = read();
 const teamKey = name => name.trim().toLowerCase();
-const roster = name => state.rosters?.find(team => teamKey(team.name) === teamKey(name))?.members ?? [];
+const savedTeam = name => state.rosters?.find(team => teamKey(team.name) === teamKey(name));
+const roster = name => savedTeam(name)?.members ?? [];
 let isScreen = new URLSearchParams(location.search).has('screen');
 const active = () => state.matches.find(match => match.id === state.active);
 function save() {
@@ -173,7 +174,7 @@ function form(title, content, label, submit) {
   if (!dialog.open) dialog.showModal();
 }
 function manageTeams() {
-  dialog.innerHTML = '<h2 id="dialog-title">Tournament teams</h2><p class="muted">Add a team and enter its players, one name per line.</p>' +
+  dialog.innerHTML = '<h2 id="dialog-title">Tournament teams</h2><p class="muted">Add a team and enter player names and optional jersey numbers.</p>' +
     '<ul class="history">' + state.teams.map((name,index) =>
       '<li><button data-team="' + index + '">' + esc(name) + ' <span class="muted">· ' + roster(name).length + ' players</span></button></li>'
     ).join('') + '</ul><div class="form-actions"><button data-close>Close</button><button id="add-team" class="primary">Add team</button></div>';
@@ -184,23 +185,51 @@ function manageTeams() {
 }
 function editTeam(index) {
   const previous = state.teams[index];
+  const team = previous ? savedTeam(previous) : null;
   form(previous ? 'Edit team' : 'Add team',
-    field('Team name','name',previous,'required maxlength="60"') +
-    '<label>Team members<textarea name="members" maxlength="12000" placeholder="Enter one player per line">' + esc(previous ? roster(previous).join('\n') : '') + '</textarea></label>',
+    field('Team Name','name',previous,'required maxlength="60"') +
+    '<div id="roster-rows"></div><button id="add-player" type="button">Add player</button>',
     'Save team', values => {
       const name = values.name.trim();
       if (!name) return 'Enter a team name.';
       if (state.teams.some((team,n) => n !== index && teamKey(team) === teamKey(name))) return 'A team with this name already exists.';
-      const members = values.members.split(/\r?\n/).map(member => member.trim()).filter(Boolean);
+      const players = [...el('roster-rows').children].map(row => ({
+        name: row.querySelector('[data-player]').value.trim(),
+        jersey: row.querySelector('[data-jersey]').value.trim()
+      })).filter(player => player.name || player.jersey);
+      if (players.some(player => !player.name)) return 'Enter a player name for each jersey number.';
+      if (players.some(player => player.jersey && !/^\d{1,3}$/.test(player.jersey))) return 'Use up to three digits for each jersey number.';
+      const members = players.map(player => player.name);
       if (members.some(member => member.length > 40)) return 'Keep each player name to 40 characters or fewer.';
       if (new Set(members.map(teamKey)).size !== members.length) return 'Use a distinct name for each player on this team.';
       if (members.length < 2) return 'Enter at least two players.';
       state.rosters = (state.rosters ?? []).filter(team => !previous || teamKey(team.name) !== teamKey(previous));
-      state.rosters.push({name,members});
+      state.rosters.push({name,members,jerseys:Object.fromEntries(players.filter(player => player.jersey).map(player => [player.name,player.jersey]))});
       if (previous) state.teams[index] = name;
       else state.teams.push(name);
       save();
     });
+  const rows = el('roster-rows');
+  const appendPlayer = (name = '', jersey = '') => {
+    const row = document.createElement('div');
+    row.className = 'roster-row';
+    row.innerHTML = field('Player Name','player',name,'data-player maxlength="40"') +
+      field('Jersey No.','jersey',jersey,'data-jersey inputmode="numeric" maxlength="3" placeholder="Optional"') +
+      '<button type="button" aria-label="Remove player row">×</button>';
+    row.querySelector('button').onclick = () => {
+      row.remove();
+      if (!rows.children.length) appendPlayer();
+      el('add-player').focus();
+    };
+    rows.append(row);
+    return row.querySelector('[data-player]');
+  };
+  for (const name of team?.members ?? []) {
+    const jerseys = team.jerseys ?? {};
+    appendPlayer(name, Object.hasOwn(jerseys,name) ? jerseys[name] : '');
+  }
+  while (rows.children.length < 2) appendPlayer();
+  el('add-player').onclick = () => appendPlayer().focus();
   const back = dialog.querySelector('[data-close]');
   back.textContent = 'Back to teams';
   back.onclick = manageTeams;
