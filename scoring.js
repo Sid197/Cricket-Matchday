@@ -301,7 +301,7 @@ function wicket() {
   const used = [...i.pair,...i.retired].map(player => teamKey(player.name));
   const available = squad.filter(name => !used.includes(teamKey(name)));
   const replacement = i.wickets + 1 < wicketLimit(m) && i.balls + 1 < m.limit*6;
-  form('Record wicket','<label>Dismissed batter<select name="end"><option value="striker">' + esc(i.pair[i.strike].name) + ' (striker)</option><option value="partner">' + esc(i.pair[1-i.strike].name) + '</option></select></label>' +
+  form('Record wicket','<label>Which batter is out?<select name="end"><option value="striker">' + esc(i.pair[i.strike].name) + ' (striker)</option><option value="partner">' + esc(i.pair[1-i.strike].name) + ' (non-striker)</option></select></label>' +
     '<label>Dismissal<select name="type"><option value="bowler">Caught, bowled, LBW, stumped or hit wicket</option><option value="runout">Run out</option><option value="other">Other uncredited dismissal</option></select></label>' +
     field('Completed runs on a run out','runs',0,'type="number" min="0" max="12" required') +
     (replacement ? playerField('Incoming batter','name',available,'','Enter player name') : ''), 'Record wicket', v => {
