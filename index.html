@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ball-by-ball cricket scoring and a scoreboard for the big screen.">
+<title>Cricket Matchday</title>
+<link rel="stylesheet" href="./styles.css">
+
+</head>
+<body>
+<header><nav class="nav" aria-label="Tournament"><div class="brand"><span class="logo" aria-hidden="true">CM</span> CRICKET MATCHDAY</div><div class="actions"><button id="teams">Teams</button><button id="tournament">Tournament</button><button id="matches">Matches</button><button id="new">New match</button><button id="display">Big screen</button></div></nav></header>
+<main class="wrap"><div id="notice" class="notice" role="status" hidden></div><div id="board"></div><section class="control" id="controls" aria-label="Scoring controls" hidden>
+<div class="section-head"><h2>Score a ball</h2><button id="undo">Undo</button></div>
+<div class="keypad" id="runs"></div><div class="extras" id="extras"></div>
+<div class="secondary"><button id="players">Players &amp; bowler</button><button id="swap">Swap strike</button><button id="advance"></button></div>
+</section></main>
+<button class="exit-screen" id="exit" hidden>Back to scorer</button>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<script src="./scoring.js"></script>
+<script src="./tournament.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
