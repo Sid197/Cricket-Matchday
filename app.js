@@ -6,7 +6,7 @@ for (let n=0; n<=6; n++) {
   button.onclick = () => score('bat',n);
   el('runs').append(button);
 }
-for (const [kind,label] of [['wd','Wide'],['nb','No ball'],['bye','Byes'],['lb','Leg byes'],['w','Wicket']]) {
+for (const [kind,label] of [['wd','Wide'],['nb','No ball'],['bye','Byes'],['lb','Leg byes'],['w','Wicket / Batter Out']]) {
   const button = document.createElement('button');
   button.textContent = label;
   if (kind === 'w') button.className = 'danger';
